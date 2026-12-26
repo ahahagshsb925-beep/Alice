@@ -17,11 +17,11 @@ def home(name, owner=False):
         return card('أهلاً بعودتك، ريشاب',
                     '<blockquote>♛ Creator of Alice\nYour room. Your signature sound.</blockquote>\n\n'
                     'غرفة الاستماع جاهزة. Choose a record or open your private owner desk.',
-                    f'<b>Version</b> · {VERSION}\n<b>Your next selection</b> · <code>/play song name</code>')
+                    f'<b>Version</b> · {VERSION}\n<b>Your next selection</b> · <code>تشغيل اسم الأغنية</code>')
     return card(name, '<blockquote>أصحابك، موسيقاك، ولحظتك.</blockquote>\n\n'
                 'A private listening room for your Telegram group.\n'
                 'Discover a song, build a queue, settle in.',
-                f'<b>Version</b> · {VERSION}\n<b>ابدأ بكتابة</b> <code>/play song name</code>')
+                f'<b>Version</b> · {VERSION}\n<b>ابدأ بكتابة</b> <code>تشغيل اسم الأغنية</code>')
 
 
 def home_buttons(username, support, owner=False):
@@ -33,21 +33,21 @@ def home_buttons(username, support, owner=False):
 
 
 PAGES = {
-    'listen': ('01 · Discover & listen', '<blockquote>/play song name\n/search song or artist</blockquote>\n'
-               'Play a song directly or choose from five search results. You can also reply to an audio file with /play.\n\n'
+    'listen': ('01 · البحث والاستماع', '<blockquote>تشغيل اسم الأغنية\nبحث اسم الأغنية أو الفنان</blockquote>\n'
+               'شغّل أغنية مباشرة أو اختر من خمس نتائج بحث. ويمكنك الرد على ملف صوتي بكلمة تشغيل.\n\n'
                '<blockquote expandable><b>Your first session</b>\n'
                '1. Add the bot to your group.\n2. Give it the permissions needed to manage voice chats and invite the assistant.\n'
-               '3. Open a voice chat and send /play.\n4. Join the voice chat to listen on your phone or computer.</blockquote>'),
-    'controls': ('02 · The player', '<blockquote>/pause · /resume\n/skip · /stop</blockquote>\n'
-                 'Group admins control the room. Everyone can request music and view the queue.\n\n'
-                 '<b>/now</b> — current selection\n<b>/queue</b> — what comes next\n'
-                 '<b>/next</b> — skip to the next song\n<b>/end</b> — close the session, just like /stop'),
-    'queue': ('03 · Curate your queue', '<blockquote>/shuffle\n/repeat off | one | all</blockquote>\n'
-              '<b>/remove 2</b> — remove upcoming song 2\n<b>/move 3 1</b> — move song 3 to next up\n'
-              '<b>/clearqueue</b> — keep only the current song\n\n'
+               '3. Open a voice chat and send تشغيل.\n4. Join the voice chat to listen on your phone or computer.</blockquote>'),
+    'controls': ('02 · The player', '<blockquote>إيقاف · استئناف\nتخطي · إنهاء</blockquote>\n'
+                 'مشرفو المجموعة يتحكّمون بالتشغيل، ويمكن للجميع طلب الموسيقى وعرض قائمة الانتظار.\n\n'
+                 '<b>الآن</b> — current selection\n<b>انتظار</b> — what comes next\n'
+                 '<b>التالي</b> — skip to the next song\n<b>إنهاء</b> — close the session, just like /stop'),
+    'queue': ('03 · Curate your queue', '<blockquote>خلط\nتكرار إيقاف | أغنية | الكل</blockquote>\n'
+              '<b>حذف 2</b> — remove upcoming song 2\n<b>نقل 3 1</b> — move song 3 to next up\n'
+              '<b>مسح_الانتظار</b> — keep only the current song\n\n'
               '<blockquote expandable>Queue editing is for group admins. Positions begin at 1 for the next song. '
               'Repeat one replays the current song; repeat all rotates the whole queue. Skip still moves forward.</blockquote>'),
-    'care': ('04 · A smoother session', '<blockquote>Start a voice chat. Invite the assistant. Press play.</blockquote>\n'
+    'care': ('04 · A smoother session', '<blockquote>افتح محادثة صوتية، واسمح للحساب المساعد بالانضمام، ثم شغّل الموسيقى.</blockquote>\n'
              'If audio pauses, check the host connection and your Telegram connection. '
              'Make sure the assistant is allowed to speak.\n\n'
              '<blockquote expandable>Audio is prepared locally before playback so the music source does not need to stay connected during a song. '
@@ -56,21 +56,21 @@ PAGES = {
 
 
 OWNER_PAGES = {
-    'owner_stats': ('05 · Observatory', '<blockquote>/stats · /dbstats · /top</blockquote>\n'
-                    '<b>/stats</b> — uptime, listeners, groups and active streams; includes Refresh.\n'
-                    '<b>/dbstats</b> — stored users, groups and total plays.\n'
-                    '<b>/top</b> — ten listeners with the most plays.\n\n'
-                    '<b>/logs</b> — recent diagnostics in owner private chat; /logs 200 for more.\n'
-                    '<b>/update</b> — check for a new version; confirm before installing.\n'
-                    '<i>Only available in the owner’s private chat.</i>'),
-    'owner_broadcast': ('06 · Announcements', '<blockquote>/broadcast users\n/broadcast groups</blockquote>\n'
-                        'Reply to the message you want to copy, then choose the audience.\n\n'
-                        '<b>Alias:</b> /bcast users or /bcast groups. Both / and ! prefixes work.\n\n'
+    'owner_stats': ('05 · Observatory', '<blockquote>إحصائيات · إحصائيات_القاعدة · الأكثر_استماعاً</blockquote>\n'
+                    '<b>إحصائيات</b> — uptime, listeners, groups and active streams; includes Refresh.\n'
+                    '<b>إحصائيات_القاعدة</b> — stored users, groups and total plays.\n'
+                    '<b>الأكثر_استماعاً</b> — ten listeners with the most plays.\n\n'
+                    '<b>سجل</b> — recent diagnostics in owner private chat; سجل 200 for more.\n'
+                    '<b>تحديث</b> — check for a new version; confirm before installing.\n'
+                    '<i>متاحة للمطوّر في المحادثة الخاصة فقط.</i>'),
+    'owner_broadcast': ('06 · Announcements', '<blockquote>إذاعة مستخدمين\nإذاعة مجموعات</blockquote>\n'
+                        'ردّ على الرسالة التي تريد نسخها، ثم اختر الجمهور.\n\n'
+                        '<b>Alias:</b> إذاعة مستخدمين or إذاعة مجموعات. Both / and ! prefixes work.\n\n'
                         '<blockquote expandable>This sends a real message to every stored recipient in the selected audience. '
                         'Review the message and target before running the command.</blockquote>'),
-    'owner_database': ('07 · Library care', '<blockquote>/cleanusers\n/cleanchats</blockquote>\n'
-                       '<b>/cleanusers</b> — remove confirmed deleted user accounts.\n'
-                       '<b>/cleanchats</b> — remove confirmed inaccessible groups or groups where the bot is not an admin.\n\n'
+    'owner_database': ('07 · Library care', '<blockquote>تنظيف_المستخدمين\nتنظيف_المجموعات</blockquote>\n'
+                       '<b>تنظيف_المستخدمين</b> — remove confirmed deleted user accounts.\n'
+                       '<b>تنظيف_المجموعات</b> — remove confirmed inaccessible groups or groups where the bot is not an admin.\n\n'
                        '<blockquote expandable>These commands change stored records. Temporary connection problems '
                        'do not remove records. Cleanup is restricted to the owner’s private chat.</blockquote>'),
 }
@@ -92,8 +92,8 @@ def help_screen(page=None, owner=False):
     return card('Rishabh’s private guide' if owner else 'دليل الاستماع', '<blockquote>كل الأوامر بمكانها.</blockquote>\n'
                 '<b>For listeners</b> · discover music and see what’s next.\n'
                 '<b>For group admins</b> · shape playback and curate the queue.\n\n'
-                '<code>/start</code> opens the lounge. <code>/help</code> opens this guide.\n'
-                '<code>/ping</code> — check response time and uptime.'), Keyboard(rows)
+                '<code>ابدأ</code> opens the lounge. <code>مساعدة</code> opens this guide.\n'
+                '<code>فحص</code> — check response time and uptime.'), Keyboard(rows)
 
 
 async def edit_panel(message, text, keyboard, image=None):
