@@ -103,7 +103,7 @@ class UpdateCommandTests(unittest.IsolatedAsyncioTestCase):
     async def test_check_only_shows_versions_and_confirmation(self):
         await self.offer()
         call = self.status.edit_text.call_args
-        self.assertIn('New version available', call.args[0])
+        self.assertIn('في إصدار جديد متاح', call.args[0])
         self.assertIn('2.2.0', call.args[0])
         self.assertIn(u.VERSION, call.args[0])
         self.assertEqual(len(call.kwargs['reply_markup'].inline_keyboard[0]), 2)
@@ -177,7 +177,7 @@ class UpdateStagingTests(unittest.IsolatedAsyncioTestCase):
     async def test_subprocess_failure_logs_redacted_output(self):
         process = SimpleNamespace(returncode=1, communicate=AsyncMock(return_value=(b'error: https://user:password@example.com unavailable', None)))
         with patch.object(u.asyncio, 'create_subprocess_exec', return_value=process), self.assertLogs(u.log, level='ERROR') as captured:
-            with self.assertRaisesRegex(u.UpdateError, '/logs'):
+            with self.assertRaisesRegex(u.UpdateError, 'اكتب سجل'):
                 await u.run('uv', 'pip', 'install')
         self.assertIn('unavailable', captured.output[0])
         self.assertNotIn('user:password', captured.output[0])
