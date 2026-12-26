@@ -73,7 +73,7 @@ async def arabic_command_router(client, message):
     if not route:
         return
     handler, legacy_name, owner_only = route
-    if owner_only and (message.from_user.id != Config.OWNER_ID or message.chat.type != "private"):
+    if owner_only and (message.from_user.id != Config.OWNER_ID or message.chat.type != ChatType.PRIVATE):
         return await message.reply_text("هالأمر مخصص للمطوّر.")
     if legacy_name in ("play", "search") and message.chat.type not in (ChatType.GROUP, ChatType.SUPERGROUP):
         return await message.reply_text("استخدم هالأمر داخل المجموعة.")
