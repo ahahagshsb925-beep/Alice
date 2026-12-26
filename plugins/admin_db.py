@@ -91,7 +91,7 @@ async def _clean_users_cmd(_c, _m):
 async def _top_players(_c, _m):
     top_players = ""
     async for user in users_collection.find().sort("played", -1).limit(10):
-        name = user.get("name", "Unknown")
+        name = user.get("name", "غير معروف")
         played = user.get("played", 0)
         top_players += f"👤 {name}: `{played} أغنية`\n"
 
