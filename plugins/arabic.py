@@ -45,6 +45,7 @@ ROUTES = {
     "تخطي": (player_command, "skip", False),
     "التالي": (player_command, "next", False),
     "إنهاء": (player_command, "stop", False),
+    "وقف": (player_command, "stop", False),
     "انتظار": (player_command, "queue", False),
     "الآن": (player_command, "now", False),
     "خلط": (player_command, "shuffle", False),
@@ -70,7 +71,21 @@ async def arabic_command_router(client, message):
     parts = message.text.strip().split()
     if not parts:
         return
-    route = ROUTES.get(parts[0])
+    command_key = parts[0]
+    consumed = 1
+    if len(parts) > 1:
+        phrase = " ".join(parts[:2])
+        aliases = {
+            "مسح الانتظار": "مسح_الانتظار",
+            "إحصائيات القاعدة": "إحصائيات_القاعدة",
+            "تنظيف المجموعات": "تنظيف_المجموعات",
+            "تنظيف المستخدمين": "تنظيف_المستخدمين",
+            "الأكثر استماعاً": "الأكثر_استماعاً",
+        }
+        if phrase in aliases:
+            command_key = aliases[phrase]
+            consumed = 2
+    route = ROUTES.get(command_key)
     if not route:
         return
     handler, legacy_name, owner_only = route
@@ -78,7 +93,7 @@ async def arabic_command_router(client, message):
         return await message.reply_text("هالأمر مخصص للمطوّر.")
     if legacy_name in ("play", "search") and message.chat.type not in (ChatType.GROUP, ChatType.SUPERGROUP):
         return await message.reply_text("استخدم هالأمر داخل المجموعة.")
-    args = parts[1:]
+    args = parts[consumed:]
     if legacy_name == "broadcast" and args:
         args[0] = {"مستخدمين": "المستخدمين", "مجموعات": "المجموعات", "المستخدمين": "المستخدمين", "المجموعات": "المجموعات"}.get(args[0], args[0])
     if legacy_name == "repeat" and args:
