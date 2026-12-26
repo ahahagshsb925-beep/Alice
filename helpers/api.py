@@ -9,10 +9,10 @@ async def close_catalog():
 
 async def resolve_audio(query, _iv=False):
     if _iv:
-        raise MusicError("music library provides audio. Video playback is not supported.")
+        raise MusicError("مكتبة الموسيقى توفر الصوت فقط، وتشغيل الفيديو غير مدعوم.")
     track = await provider.resolve(query)
     if track["duration"] > Config.MAX_TRACK_MINUTES * 60:
-        raise MusicError(f"Choose a track shorter than {Config.MAX_TRACK_MINUTES} minutes.")
+        raise MusicError(f"اختر أغنية أقصر من {Config.MAX_TRACK_MINUTES} دقيقة.")
     path = await provider.download(track)
     from helpers.media import validate_audio
     try:
