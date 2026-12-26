@@ -4,17 +4,17 @@ from pyrogram import filters
 from pyrogram.errors import FloodWait
 from config import Config
 from core.clients import bot
-from database.المستخدمين import get_user_ids
+from database.users import get_user_ids
 from database.chats import get_chat_ids
 
 @bot.on_message(filters.command(["broadcast", "bcast"], ["/", "!"]) & filters.user(Config.OWNER_ID) & filters.private)
 async def _bcast_cmd(_c, _m):
     if len(_m.command) < 2:
-        return await owner_reply(_m, "**⚠️ طريقة الاستخدام:** `/broadcast المستخدمين` OR `/broadcast المجموعات` (Reply to a message)")
+        return await owner_reply(_m, "**⚠️ طريقة الاستخدام:** `إذاعة مستخدمين` أو `إذاعة مجموعات` (ردّ على الرسالة)")
 
     target = _m.command[1].lower()
     if target not in ["المستخدمين", "المجموعات"]:
-        return await owner_reply(_m, "**⚠️ Target must be 'المستخدمين' or 'المجموعات'.**")
+        return await owner_reply(_m, "**⚠️ الهدف لازم يكون مستخدمين أو مجموعات.**")
 
     msg_to_send = _m.reply_to_message
 
@@ -80,7 +80,7 @@ async def _bcast_cmd(_c, _m):
         f"**✅ اكتملت الإذاعة!**\n\n"
         f"**🎯 الهدف:** `{target.title()}`\n"
         f"**📈 الإجمالي الموجود:** `{total_chats}`\n"
-        f"**✅ Successfully تم الإرسال:** `{successful}`\n"
+        f"**✅ تم الإرسال بنجاح:** `{successful}`\n"
         f"**❌ فشل (حظر البوت أو مغادرة المجموعة):** `{failed}`"
     )
 
