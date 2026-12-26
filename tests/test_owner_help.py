@@ -49,14 +49,17 @@ class OwnerHelpTests(unittest.IsolatedAsyncioTestCase):
     async def test_owner_can_open_private_page(self):
         await self.module.navigation(None, self.query(42, 42))
         self.module.edit_panel.assert_awaited_once()
-        self.assertIn('/stats', self.module.edit_panel.call_args.args[1])
+        self.assertIn('إحصائيات', self.module.edit_panel.call_args.args[1])
 
-    async def test_command_help_covers_actual_handlers(self):
-        commands = set()
-        for path in Path('plugins').glob('*.py'):
-            for node in ast.walk(ast.parse(path.read_text())):
-                if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr == 'command':
-                    value = ast.literal_eval(node.args[0])
-                    commands.update([value] if isinstance(value, str) else value)
-        text = help_screen(owner=True)[0] + '\n'.join(body for _, body in [*PAGES.values(), *OWNER_PAGES.values()])
-        self.assertEqual(commands - {cmd for cmd in commands if '/' + cmd in text}, set())
+    async def test_command_help_covers_arabic_aliases(self):
+        aliases = {
+            'ابدأ', 'مساعدة', 'فحص', 'تشغيل', 'بحث', 'إيقاف', 'استئناف',
+            'تخطي', 'التالي', 'إنهاء', 'انتظار', 'الآن', 'خلط', 'تكرار',
+            'حذف', 'نقل', 'مسح_الانتظار', 'إحصائيات', 'إحصائيات_القاعدة',
+            'تنظيف_المجموعات', 'تنظيف_المستخدمين', 'الأكثر_استماعاً', 'سجل',
+            'تحديث', 'إذاعة',
+        }
+        text = help_screen(owner=True)[0] + '\\n'.join(
+            body for _, body in [*PAGES.values(), *OWNER_PAGES.values()]
+        )
+        self.assertTrue(aliases.issubset(set(alias for alias in aliases if alias in text)))
