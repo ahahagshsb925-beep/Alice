@@ -37,7 +37,7 @@ async def search(client, message):
     for index, track in enumerate(tracks):
         lines.append(f"<b>{index+1:02d} · {escape(track['title'][:100])}</b>\n{escape(track['artist'][:80])} · {track['duration']//60}:{track['duration']%60:02d}")
         buttons.append([InlineKeyboardButton(f"{index+1}. {track['title'][:50]}", callback_data=f'music_pick:{token}:{index}')])
-    await message.reply_text(card('Rishabh’s record collection' if is_owner(message.from_user) else 'Find your next favourite', '\n\n'.join(lines), '<i>نتائج البحث بتضل متاحة لمدة خمس دقائق.</i>'), parse_mode=ParseMode.HTML, reply_markup=InlineKeyboardMarkup(buttons))
+    await message.reply_text(card('مجموعة اختيارات المطوّر' if is_owner(message.from_user) else 'اكتشف أغنيتك التالية', '\n\n'.join(lines), '<i>نتائج البحث بتضل متاحة لمدة خمس دقائق.</i>'), parse_mode=ParseMode.HTML, reply_markup=InlineKeyboardMarkup(buttons))
 
 @bot.on_callback_query(filters.regex(r'^music_pick:([a-f0-9]{12}):([0-4])$'))
 async def pick(client, query):
@@ -48,5 +48,5 @@ async def pick(client, query):
     if not query.message or choice['user'] != query.from_user.id or choice['chat'] != query.message.chat.id:
         return await query.answer('اكتب بحث من حسابك لتختار أغنية.', show_alert=True)
     choices.pop(token, None)
-    await query.answer('♛ Your selection, Rishabh. Preparing it now…' if is_owner(query.from_user) else 'عم جهّز أغنيتك…')
+    await query.answer('♛ اختيارك يا ريشاب، عم جهّز الأغنية…' if is_owner(query.from_user) else 'عم جهّز أغنيتك…')
     await play_request(client, query.message, query='track:' + choice['tracks'][int(index)]['id'], requester=query.from_user)
