@@ -64,5 +64,5 @@ def queue_text(chat_id):
         return "قائمة الانتظار فارغة. اكتب تشغيل ثم اسم الأغنية."
     lines = [f"تعمل الآن: {queue[0]['title']} ({queue[0]['duration']})"]
     lines += [f"{i}. {t['title'][:100]} ({t['duration']})" for i, t in enumerate(queue[1:21], 1)]
-    lines.append(f"\n{len(queue)-1} أغانٍ بالانتظار. استخدم حذف <position> or /move <from> <to>.")
+    lines.append(f"\n{len(queue)-1} أغانٍ بالانتظار. استخدم حذف رقم أو نقل من إلى.")
     return "\n".join(lines)
