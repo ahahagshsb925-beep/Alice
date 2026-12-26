@@ -1,4 +1,4 @@
-"""Alice Music البوت · Created by Rishabh Anand."""
+"""Alice Music البوت · إعداد Rishabh Anand."""
 import asyncio
 import logging
 import os
@@ -20,11 +20,11 @@ log = logging.getLogger('Alice')
 
 async def startup_notice():
     text = card('غرفة الاستماع جاهزة',
-        '<blockquote>ALICE · Music atelier\nCreated by Rishabh Anand</blockquote>\n'
-        f'<b>Version</b> · {VERSION}\n'
+        '<blockquote>ALICE · مساحة الموسيقى\nإعداد Rishabh Anand</blockquote>\n'
+        f'<b>الإصدار</b> · {VERSION}\n'
         '<b>البوت</b> · متصل\n<b>الحساب المساعد</b> · متصل\n<b>محرك الصوت</b> · جاهز\n\n'
-        '♛ Rishabh, غرفتك جاهزة للأغنية التالية.',
-        '<i>Audio · 48 kHz stereo</i>')
+        '♛ ريشاب، غرفتك جاهزة للأغنية التالية.',
+        '<i>صوت · 48 كيلوهرتز ستيريو</i>')
     if not Config.LOG_GROUP_ID:
         log.warning('No LOG_GROUP_ID configured; startup notice skipped')
         return
