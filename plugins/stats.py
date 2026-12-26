@@ -14,7 +14,7 @@ async def stats_screen():
     text = card('لوحة إحصائيات المطوّر',
                 f'<blockquote>مدة التشغيل · {uptime()}\nمحادثات صوتية · {len(active_audio_chats)}\nمحادثات فيديو · {len(active_video_chats)}</blockquote>\n'
                 f'<b>المجموعات</b> · {len(await get_chat_ids())}\n<b>المستمعون</b> · {len(await get_user_ids())}',
-                '<i>♛ Rishabh Anand · Private owner desk</i>')
+                '<i>♛ Rishabh Anand · لوحة المطوّر الخاصة</i>')
     keyboard = InlineKeyboardMarkup([
         [InlineKeyboardButton('↻ تحديث', callback_data='alice_stats'), InlineKeyboardButton('‹ الدليل', callback_data='alice_help')],
     ])
