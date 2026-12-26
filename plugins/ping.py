@@ -21,6 +21,6 @@ async def ping_command(client, message):
     text = card('الاتصال شغّال!',
                 '<blockquote>الصوت واضح، أنا جاهز.</blockquote>\n'
                 f'<b>الإصدار</b> · {VERSION}\n'
-                f'<b>استجابة تيليغرام</b> · {elapsed_ms:.0f} ms\n'
+                f'<b>استجابة تيليغرام</b> · {elapsed_ms:.0f} مللي ثانية\n'
                 f'<b>مدة التشغيل</b> · {uptime()}')
     await edit_panel(reply, text, None, image='assets/alice-ping-v2.png')
