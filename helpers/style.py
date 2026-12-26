@@ -14,21 +14,21 @@ def card(title, body, note=''):
 
 def home(name, owner=False):
     if owner:
-        return card('Welcome home, Rishabh Anand',
+        return card('أهلاً بعودتك، ريشاب',
                     '<blockquote>♛ Creator of Alice\nYour room. Your signature sound.</blockquote>\n\n'
-                    'Your listening room is ready. Choose a record or open your private owner desk.',
+                    'غرفة الاستماع جاهزة. Choose a record or open your private owner desk.',
                     f'<b>Version</b> · {VERSION}\n<b>Your next selection</b> · <code>/play song name</code>')
-    return card(name, '<blockquote>Your people. Your music. Your moment.</blockquote>\n\n'
+    return card(name, '<blockquote>أصحابك، موسيقاك، ولحظتك.</blockquote>\n\n'
                 'A private listening room for your Telegram group.\n'
                 'Discover a song, build a queue, settle in.',
-                f'<b>Version</b> · {VERSION}\n<b>Begin with</b> <code>/play song name</code>')
+                f'<b>Version</b> · {VERSION}\n<b>ابدأ بكتابة</b> <code>/play song name</code>')
 
 
 def home_buttons(username, support, owner=False):
     return Keyboard([
-        [Button('＋ Add to your group', url=f'https://t.me/{username}?startgroup=true')],
-        [Button('♛ Your owner desk' if owner else '◇ Explore the guide', callback_data='alice_help')],
-        [Button('Support', url=support), Button('Privacy', callback_data='alice_privacy')],
+        [Button('＋ أضفني إلى مجموعتك', url=f'https://t.me/{username}?startgroup=true')],
+        [Button('♛ Your owner desk' if owner else '◇ دليل الاستخدام', callback_data='alice_help')],
+        [Button('الدعم', url=support), Button('الخصوصية', callback_data='alice_privacy')],
     ])
 
 
@@ -89,7 +89,7 @@ def help_screen(page=None, owner=False):
         rows += [[Button('05 · Observatory', callback_data='guide_owner_stats')],
                  [Button('06 · Announcements', callback_data='guide_owner_broadcast'), Button('07 · Library care', callback_data='guide_owner_database')]]
     rows += [[Button('⌂ Lounge', callback_data='alice_home')]]
-    return card('Rishabh’s private guide' if owner else 'The listening guide', '<blockquote>Every command. In its place.</blockquote>\n'
+    return card('Rishabh’s private guide' if owner else 'دليل الاستماع', '<blockquote>كل الأوامر بمكانها.</blockquote>\n'
                 '<b>For listeners</b> · discover music and see what’s next.\n'
                 '<b>For group admins</b> · shape playback and curate the queue.\n\n'
                 '<code>/start</code> opens the lounge. <code>/help</code> opens this guide.\n'
@@ -111,7 +111,7 @@ async def edit_panel(message, text, keyboard, image=None):
 
 
 def track_card(track, position=0):
-    return card(('♛ Creator’s selection' if track.get('is_owner') else 'Now playing') if position == 0 else f'Next in line · {position:02d}',
+    return card(('♛ Creator’s selection' if track.get('is_owner') else 'تعمل الآن') if position == 0 else f'التالي في القائمة · {position:02d}',
                 f"<blockquote><b>{escape(str(track['title'])[:150])}</b>\n"
                 f"{escape(str(track['duration']))} · Audio</blockquote>\n"
                 f"Selected by {escape(str(track['requested_by'])[:80])}")
