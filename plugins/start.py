@@ -31,7 +31,7 @@ async def added(client, message):
     if any(member.id == bot.id for member in message.new_chat_members):
         spawn(save_later(save_chat(message.chat.id)))
         await message.reply_text(card('غرفة الاستماع جاهزة',
-            f'<blockquote>أهلاً بكم في {escape(message.chat.title or "your group")}.</blockquote>\n'
+            f'<blockquote>أهلاً بكم في {escape(message.chat.title or "مجموعتكم")}.</blockquote>\n'
             'اجعلوني مشرفاً، واسمحوا للحساب المساعد بالانضمام، ثم افتحوا محادثة صوتية.\n\n'
             '<code>تشغيل اسم الأغنية</code> — ابدأوا الموسيقى.'), parse_mode=ParseMode.HTML,
             reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton('◇ افتح دليل الاستخدام', callback_data='alice_help')]]))
@@ -39,5 +39,5 @@ async def added(client, message):
     elif any(is_owner(member) for member in message.new_chat_members):
         owner = next(member for member in message.new_chat_members if is_owner(member))
         await message.reply_text(card('وصل شخص مميز',
-            f'<blockquote>Welcome, {owner_mention(owner)}. ♛</blockquote>\n'
+            f'<blockquote>أهلاً بعودتك، {owner_mention(owner)}. ♛</blockquote>\n'
             'المطوّر موجود بيننا. اختيارك القادم يحدّد الأجواء.'), parse_mode=ParseMode.HTML)
