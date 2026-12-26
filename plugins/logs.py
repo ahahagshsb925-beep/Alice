@@ -15,14 +15,14 @@ async def logs_command(client, message):
         return
     args = message.command[1:]
     if len(args) > 1 or (args and (not args[0].isdigit() or not 1 <= int(args[0]) <= 500)):
-        return await message.reply_text('Use /logs or /logs 200 (1–500 lines).')
+        return await message.reply_text('اكتب سجل أو سجل 200 (من 1 إلى 500 سطر).')
     try:
         text = await asyncio.to_thread(log_snapshot, int(args[0]) if args else 100)
     except OSError:
-        return await message.reply_text('Could not read the log file. Check its permissions.')
+        return await message.reply_text('ما قدرت اقرأ ملف السجلات. تحقق من الصلاحيات.')
     if len(text.encode('utf-16-le')) <= 7000:
         await message.reply_text(text, parse_mode=ParseMode.DISABLED, disable_web_page_preview=True)
     else:
         document = BytesIO(text.encode('utf-8'))
         document.name = 'alice-diagnostics.txt'
-        await message.reply_document(document, caption='Recent logs with known credentials redacted.')
+        await message.reply_document(document, caption='آخر السجلات بعد إخفاء بيانات الدخول المعروفة.')

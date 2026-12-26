@@ -27,8 +27,7 @@ class UpdateError(Exception):
 
 
 MANAGED_UPDATE_MESSAGE = (
-    'This deployment is managed by Railway/Docker. Update your GitHub repository '
-    'and redeploy the service from your hosting dashboard. In-bot updates are disabled.'
+    'هذا النشر مُدار عبر Railway أو Docker. حدّث مستودع GitHub ثم أعد نشر الخدمة من لوحة الاستضافة. التحديث من داخل البوت غير متاح.'
 )
 
 
@@ -57,11 +56,11 @@ async def run(*args, cwd=None, timeout=180, extra_env=None):
         output, _ = await process.communicate()
         if isinstance(exc, asyncio.TimeoutError):
             log.error('%s timed out after %ss: %s', Path(str(args[0])).name, timeout, redact(output.decode(errors='replace'))[-12000:])
-            raise UpdateError(f'{Path(str(args[0])).name} timed out. Use /logs for details.') from exc
+            raise UpdateError(f'{Path(str(args[0])).name} انتهت مهلة التنفيذ. اكتب سجل لمعرفة التفاصيل.') from exc
         raise
     if process.returncode:
         log.error('%s failed (exit %s):\n%s', Path(str(args[0])).name, process.returncode, redact(output.decode(errors='replace'))[-12000:])
-        raise UpdateError(f'{Path(str(args[0])).name} failed (exit {process.returncode}). Use /logs for details.')
+        raise UpdateError(f'{Path(str(args[0])).name} فشل التنفيذ (رمز الخروج {process.returncode}). اكتب سجل لمعرفة التفاصيل.')
     return output.decode(errors='replace').strip()
 
 
@@ -71,16 +70,16 @@ def apply_files(root, source, names, previous, backup):
     touched = sorted(names | previous)
     for name in touched:
         if not safe_path(name):
-            raise UpdateError(f'Repository contains a protected path: {name}')
+            raise UpdateError(f'المستودع يحتوي على مسار محمي: {name}')
         target = root / name
         relatives = [root / Path(*PurePosixPath(name).parts[:i])
                      for i in range(1, len(PurePosixPath(name).parts) + 1)]
         if any(p.is_symlink() for p in relatives):
-            raise UpdateError('Symlink paths cannot be updated automatically.')
+            raise UpdateError('لا يمكن تحديث مسارات الروابط الرمزية تلقائياً.')
         if target.exists() and not target.is_file():
-            raise UpdateError(f'Local path is not a regular file: {name}')
+            raise UpdateError(f'المسار المحلي ليس ملفاً عادياً: {name}')
         if name in names and (not (source / name).is_file() or (source / name).is_symlink()):
-            raise UpdateError('Repository contains an unsupported file type.')
+            raise UpdateError('المستودع يحتوي على نوع ملف غير مدعوم.')
     backup.mkdir(parents=True)
     existed = []
     for name in touched:
@@ -141,9 +140,9 @@ async def check_update(root=ROOT, repo=None, branch=None):
     repo = repo or os.getenv('UPDATE_REPO') or DEFAULT_REPO
     branch = branch or os.getenv('UPDATE_BRANCH')
     if not shutil.which('git'):
-        raise UpdateError('Git is missing. Install Git on this host first.')
+        raise UpdateError('برنامج Git غير موجود على الخادم. ثبّته أولاً.')
     if not repo.startswith(('https://', 'ssh://', 'git@')):
-        raise UpdateError('UPDATE_REPO must be an HTTPS or SSH Git repository.')
+        raise UpdateError('يجب أن يكون UPDATE_REPO رابط مستودع Git عبر HTTPS أو SSH.')
     workspace = root / '.updates'
     workspace.mkdir(exist_ok=True)
     release = workspace / uuid.uuid4().hex
@@ -152,7 +151,7 @@ async def check_update(root=ROOT, repo=None, branch=None):
     args = ['git', 'clone', '--depth', '1']
     if branch:
         if branch.startswith('-'):
-            raise UpdateError('Invalid UPDATE_BRANCH.')
+            raise UpdateError('اسم فرع UPDATE_BRANCH غير صالح.')
         args += ['--branch', branch]
     try:
         await run(*args, '--', repo, source, timeout=180)
@@ -161,7 +160,7 @@ async def check_update(root=ROOT, repo=None, branch=None):
             latest_version = read_version(source)
         except (OSError, ValueError) as exc:
             shutil.rmtree(release)
-            raise UpdateError('Publish a valid VERSION file with the new release first.') from exc
+            raise UpdateError('انشر ملف VERSION صالحاً مع الإصدار الجديد أولاً.') from exc
         if version_key(latest_version) <= version_key(VERSION):
             shutil.rmtree(release)
             return UpdateCheck(latest_version)
@@ -169,15 +168,15 @@ async def check_update(root=ROOT, repo=None, branch=None):
         names = [name for name in names if name]
         # Runtime files in a repository are rejected rather than deployed.
         if not all(safe_path(name) for name in names):
-            raise UpdateError('Remote repository tracks configuration, sessions or runtime files; update refused.')
+            raise UpdateError('المستودع البعيد يتتبّع ملفات إعدادات أو جلسات أو تشغيل؛ تم رفض التحديث.')
         for required in ('VERSION', 'main.py', 'requirements.txt', 'helpers/updater.py', 'plugins/update.py', 'start.sh'):
             if required not in names:
-                raise UpdateError('Publish the /update-enabled Alice code to this repository first.')
+                raise UpdateError('انشر نسخة Alice التي تدعم التحديث إلى هذا المستودع أولاً.')
         if 'restart_requested' not in (source / 'main.py').read_text():
-            raise UpdateError('Remote main.py does not support safe update restart.')
+            raise UpdateError('ملف main.py البعيد لا يدعم إعادة التشغيل الآمنة بعد التحديث.')
         for name in names:
             if (source / name).is_symlink():
-                raise UpdateError('Remote repository contains symlinks; update refused.')
+                raise UpdateError('المستودع البعيد يحتوي على روابط رمزية؛ تم رفض التحديث.')
             if name.endswith('.py'):
                 compile((source / name).read_bytes(), name, 'exec')
         return UpdateCheck(latest_version, Release(root, release, source, repo, revision, latest_version, tuple(names)))
@@ -193,9 +192,9 @@ async def install_update(candidate):
     root, release, source = candidate.root, candidate.directory, candidate.source
     repo, revision, names = candidate.repo, candidate.revision, candidate.files
     if version_key(candidate.version) <= version_key(VERSION):
-        raise UpdateError('This release is no longer newer than the running version.')
+        raise UpdateError('هذا الإصدار لم يعد أحدث من الإصدار الجاري.')
     if await run('git', 'rev-parse', 'HEAD', cwd=source) != revision:
-        raise UpdateError('The checked release changed. Run /update again.')
+        raise UpdateError('تغيّر الإصدار الذي تم فحصه. اكتب تحديث من جديد.')
     await run('git', 'diff', '--exit-code', 'HEAD', '--', cwd=source)
     workspace = root / '.updates'
     state_path = workspace / 'state.json'

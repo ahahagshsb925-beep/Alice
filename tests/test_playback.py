@@ -46,7 +46,7 @@ class PlaybackTests(unittest.IsolatedAsyncioTestCase):
         await task
         self.voice.join_vc.assert_not_awaited()
         self.state.enqueue.assert_not_awaited()
-        self.assertIn('cancelled', self.status.edit.call_args.args[0])
+        self.assertIn('إلغاء', self.status.edit.call_args.args[0])
 
     async def test_stop_invalidates_requests_waiting_to_prepare(self):
         await self.state.request_locks[1].acquire()

@@ -13,8 +13,8 @@ log = logging.getLogger(__name__)
 
 def controls():
     return InlineKeyboardMarkup([
-        [InlineKeyboardButton("Ⅱ Pause", callback_data="music_pause"), InlineKeyboardButton("▷ Resume", callback_data="music_resume"), InlineKeyboardButton("› Skip", callback_data="music_skip")],
-        [InlineKeyboardButton("≡ Queue", callback_data="music_queue"), InlineKeyboardButton("□ Stop", callback_data="music_stop")],
+        [InlineKeyboardButton("Ⅱ إيقاف", callback_data="music_pause"), InlineKeyboardButton("▷ استئناف", callback_data="music_resume"), InlineKeyboardButton("› تخطي", callback_data="music_skip")],
+        [InlineKeyboardButton("≡ الانتظار", callback_data="music_queue"), InlineKeyboardButton("□ إنهاء", callback_data="music_stop")],
     ])
 
 
@@ -55,14 +55,14 @@ async def advance(chat_id, manual=False):
         background_notice(announce(chat_id, track))
         return
     await stop_playback(chat_id)
-    await bot.send_message(chat_id, "Queue finished. Left the voice chat.")
+    await bot.send_message(chat_id, "انتهت قائمة التشغيل، وغادرت المحادثة الصوتية.")
 
 
 def queue_text(chat_id):
     queue = queues.get(chat_id, [])
     if not queue:
-        return "The queue is empty. Use /play followed by a song name."
-    lines = [f"Now playing: {queue[0]['title']} ({queue[0]['duration']})"]
+        return "قائمة الانتظار فارغة. اكتب تشغيل ثم اسم الأغنية."
+    lines = [f"تعمل الآن: {queue[0]['title']} ({queue[0]['duration']})"]
     lines += [f"{i}. {t['title'][:100]} ({t['duration']})" for i, t in enumerate(queue[1:21], 1)]
-    lines.append(f"\n{len(queue)-1} tracks waiting. Use /remove <position> or /move <from> <to>.")
+    lines.append(f"\n{len(queue)-1} أغانٍ بالانتظار. استخدم حذف رقم أو نقل من إلى.")
     return "\n".join(lines)

@@ -1,4 +1,4 @@
-"""Alice Music Bot · Created by Rishabh Anand."""
+"""Alice Music البوت · إعداد Rishabh Anand."""
 import asyncio
 import logging
 import os
@@ -19,12 +19,12 @@ configure_logging()
 log = logging.getLogger('Alice')
 
 async def startup_notice():
-    text = card('The listening room is open',
-        '<blockquote>ALICE · Music atelier\nCreated by Rishabh Anand</blockquote>\n'
-        f'<b>Version</b> · {VERSION}\n'
-        '<b>Bot</b> · Connected\n<b>Assistant</b> · Connected\n<b>Voice engine</b> · Ready\n\n'
-        '♛ Rishabh, your room is ready for its next record.',
-        '<i>Audio · 48 kHz stereo</i>')
+    text = card('غرفة الاستماع جاهزة',
+        '<blockquote>ALICE · مساحة الموسيقى\nإعداد Rishabh Anand</blockquote>\n'
+        f'<b>الإصدار</b> · {VERSION}\n'
+        '<b>البوت</b> · متصل\n<b>الحساب المساعد</b> · متصل\n<b>محرك الصوت</b> · جاهز\n\n'
+        '♛ ريشاب، غرفتك جاهزة للأغنية التالية.',
+        '<i>صوت · 48 كيلوهرتز ستيريو</i>')
     if not Config.LOG_GROUP_ID:
         log.warning('No LOG_GROUP_ID configured; startup notice skipped')
         return
@@ -47,18 +47,18 @@ async def run_bot():
         log.info('Connecting Telegram bot…')
         await bot.start()
         bot_started = True
-        log.info('Bot connected · Rishabh Anand’s Alice')
+        log.info('البوت connected · Rishabh Anand’s Alice')
         log.info('Connecting assistant…')
         await assistant.start()
         assistant_started = True
-        log.info('Assistant connected')
+        log.info('الحساب المساعد connected')
         log.info('Preparing voice engine…')
         await voice.start()
         await register_voice_handlers(voice)
         banner(BOT_NAME, VERSION, ready=True)
         log.info('All systems ready · Creator: Rishabh Anand')
         spawn(startup_notice())
-        log.info('Command listener active · /start works in groups and private chat')
+        log.info('مستمع الأوامر جاهز · اكتب ابدأ في المجموعة أو الخاص')
         idle_task = asyncio.create_task(idle())
         restart_task = asyncio.create_task(updater.restart_requested.wait())
         try:
@@ -75,8 +75,8 @@ async def run_bot():
         # Attempt every cleanup even if one component fails.
         for label, closer in (
             ('Notifications', close_notifications), ('Artwork', close_artwork), ('Catalog', close_catalog), ('Voice', voice.stop),
-            ('Assistant', assistant.stop if assistant_started else None),
-            ('Bot', bot.stop if bot_started else None),
+            ('الحساب المساعد', assistant.stop if assistant_started else None),
+            ('البوت', bot.stop if bot_started else None),
         ):
             if closer:
                 try:

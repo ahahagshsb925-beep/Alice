@@ -19,13 +19,13 @@ def banner(name, version, ready=False):
     reset = '\033[0m' if use_color else ''
     size = width()
     inner = size - 4
-    status = 'LISTENING ROOM OPEN' if ready else 'PREPARING THE ROOM'
+    status = 'غرفة الاستماع جاهزة' if ready else 'عم جهّز الغرفة'
     rows = [('A L I C E  /  THANOS PRO', lavender),
-            ('Good music. Better together.', ''),
+            ('موسيقى أجمل معاً.', ''),
             ('', ''), (f'{name} · {version}', ''),
-            ('Creator · Rishabh Anand', ''),
+            ('المطوّر · Rishabh Anand', ''),
             ('', ''), (status, lime if ready else lavender),
-            ('Telegram voice · 48 kHz stereo', '')]
+            ('صوت تيليغرام · 48 كيلوهرتز ستيريو', '')]
     output = [lavender + '╭' + '─' * (size - 2) + '╮' + reset]
     for text, color in rows:
         for line in textwrap.wrap(text, inner) or ['']:
@@ -40,7 +40,7 @@ class ConsoleFormatter(logging.Formatter):
         self.stream = stream or sys.stderr
 
     def format(self, record):
-        level = {'INFO': 'READY', 'WARNING': 'NOTICE', 'ERROR': 'ERROR', 'CRITICAL': 'ERROR', 'DEBUG': 'TRACE'}.get(record.levelname, record.levelname)
+        level = {'معلومات': 'جاهز', 'WARNING': 'تنبيه', 'ERROR': 'ERROR', 'CRITICAL': 'ERROR', 'DEBUG': 'تتبّع'}.get(record.levelname, record.levelname)
         if record.levelname == 'INFO':
             level = 'INFO'
         prefix = f'{self.formatTime(record, "%H:%M:%S")}  {level:<6}  '

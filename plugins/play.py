@@ -41,18 +41,18 @@ async def prepare_request(client, message, query, requester, version):
     chat_id = message.chat.id
     user = requester or message.from_user
     if not user:
-        return await message.reply_text('Send /play from your personal account.')
+        return await message.reply_text('اكتب تشغيل من حسابك الشخصي.')
     if len(queues.get(chat_id, [])) >= Config.MAX_QUEUE_SIZE:
-        return await message.reply_text('The queue is full. Remove a song or wait for a free place.')
+        return await message.reply_text('قائمة الانتظار ممتلئة. احذف أغنية أو انتظر حتى يتوفر مكان.')
     reply = message.reply_to_message if query is None else None
     attachment = (reply.audio or reply.voice) if reply else None
     if not attachment and query is None and len(message.command) < 2:
-        return await message.reply_text('◇ Set the mood\n\n/play song name\nOr reply to an audio file with /play.')
-    status = await message.reply_text('♛ Welcome, Rishabh Anand. Preparing your selection…' if is_owner(user) else '◇ Finding your sound…')
+        return await message.reply_text('◇ شغّل أجواءك\n\nاكتب تشغيل ثم اسم الأغنية، أو ردّ على ملف صوتي بكلمة تشغيل.')
+    status = await message.reply_text('♛ أهلاً ريشاب، عم جهّز اختيارك…' if is_owner(user) else '◇ عم دوّر على أغنيتك…')
     try:
         if attachment:
             if (attachment.file_size or 0) > Config.MAX_DOWNLOAD_MB * 1024 * 1024 or (attachment.duration or 0) > Config.MAX_TRACK_MINUTES * 60:
-                raise MusicError('Choose a smaller or shorter audio file.')
+                raise MusicError('اختر ملفاً صوتياً أصغر أو أقصر.')
             directory = Path('downloads')
             directory.mkdir(exist_ok=True)
             path = directory / f'telegram_{attachment.file_unique_id}.audio'
@@ -62,9 +62,9 @@ async def prepare_request(client, message, query, requester, version):
                 try:
                     downloaded = await reply.download(file_name=str(temporary.resolve()))
                     if not downloaded or not temporary.exists():
-                        raise MusicError('Audio download did not complete. Please try again.')
+                        raise MusicError('ما اكتمل تنزيل الصوت. جرّب مرة تانية.')
                     if temporary.stat().st_size > Config.MAX_DOWNLOAD_MB * 1024 * 1024:
-                        raise MusicError('This audio exceeds the download size limit.')
+                        raise MusicError('حجم الملف الصوتي أكبر من الحد المسموح.')
                     await validate_audio(temporary, Config.MAX_TRACK_MINUTES * 60)
                     temporary.replace(path)
                 finally:
@@ -74,7 +74,7 @@ async def prepare_request(client, message, query, requester, version):
             except MusicError:
                 path.unlink(missing_ok=True)
                 raise
-            title = getattr(attachment, 'title', None) or getattr(attachment, 'file_name', None) or 'Your audio'
+            title = getattr(attachment, 'title', None) or getattr(attachment, 'file_name', None) or 'ملفك الصوتي'
             seconds = attachment.duration or 0
             duration = f'{seconds // 60}:{seconds % 60:02d}'
             link, thumbnail = '', 'assets/lounge.jpg'
@@ -83,9 +83,9 @@ async def prepare_request(client, message, query, requester, version):
         stream = MediaStream(str(path), video_flags=MediaStream.Flags.IGNORE, audio_parameters=AudioQuality.HIGH)
         async with chat_locks[chat_id]:
             if version != request_versions[chat_id]:
-                return await status.edit('◇ Request cancelled. The session was stopped.')
+                return await status.edit('◇ تم إلغاء الطلب لأن الجلسة توقفت.')
             if len(queues.get(chat_id, [])) >= Config.MAX_QUEUE_SIZE:
-                return await status.edit('The queue is full.')
+                return await status.edit('قائمة الانتظار ممتلئة.')
             if not queues.get(chat_id):
                 await ensure_assistant_joined(client, assistant, message.chat)
                 try:
@@ -108,7 +108,7 @@ async def prepare_request(client, message, query, requester, version):
         return await status.edit(str(exc), parse_mode=ParseMode.DISABLED)
     except Exception:
         log.warning('Could not prepare or start audio in chat %s', chat_id)
-        return await status.edit('Unable to start this song. Open a voice chat, allow the assistant to join and speak, then try /play again.')
+        return await status.edit('ما قدرت شغّل الأغنية. افتح محادثة صوتية، واسمح للحساب المساعد ينضم ويتكلم، وبعدها اكتب تشغيل من جديد.')
 
     # The next request and voice controls do not wait for cover downloads/rendering.
     background_notice(play_notice(client, message, status, track))
@@ -117,7 +117,7 @@ async def prepare_request(client, message, query, requester, version):
         await increment_play_count(user.id)
         await save_chat(chat_id)
     except Exception:
-        log.warning('Playback started; statistics could not be saved')
+        log.warning('بدأ التشغيل، لكن ما قدرت أحفظ الإحصائيات')
 
 
 async def play_notice(client, message, status, track):

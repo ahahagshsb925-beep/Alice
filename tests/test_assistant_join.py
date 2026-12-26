@@ -31,7 +31,7 @@ class JoinTests(unittest.IsolatedAsyncioTestCase):
     async def test_banned_member_is_not_unbanned(self):
         from helpers.catalog import MusicError
         bot, assistant = self.setup_clients(S.BANNED)
-        with self.assertRaisesRegex(MusicError, 'banned'):
+        with self.assertRaisesRegex(MusicError, 'محظور'):
             await ensure_assistant_joined(bot, assistant, NS(id=-1001))
         bot.create_chat_invite_link.assert_not_awaited()
 

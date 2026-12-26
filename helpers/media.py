@@ -15,11 +15,11 @@ async def validate_audio(path, max_duration=3600):
         data = json.loads(output)
         duration = float(data.get('format', {}).get('duration', 0))
         if process.returncode or not data.get('streams') or (not math.isfinite(duration) or duration <= 0):
-            raise ValueError('Invalid audio')
+            raise ValueError('ملف صوت غير صالح')
         if duration > max_duration:
-            raise MusicError('Choose a shorter audio file for this listening room.')
+            raise MusicError('اختر ملفاً صوتياً أقصر لغرفة الاستماع.')
     except (ValueError, asyncio.TimeoutError) as exc:
-        raise MusicError('This audio is incomplete or cannot be played. Try another result.') from exc
+        raise MusicError('ملف الصوت غير مكتمل أو لا يمكن تشغيله. جرّب ملفاً آخر.') from exc
     finally:
         if process.returncode is None:
             process.kill()

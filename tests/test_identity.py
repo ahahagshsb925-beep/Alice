@@ -19,8 +19,8 @@ class IdentityTests(unittest.IsolatedAsyncioTestCase):
             self.assertTrue(is_owner(owner))
             self.assertFalse(is_owner(impostor))
             self.assertFalse(is_owner(None))
-            self.assertIn('Creator', selection_name(owner))
-            self.assertNotIn('Creator', selection_name(impostor))
+            self.assertIn('المطوّر', selection_name(owner))
+            self.assertNotIn('المطوّر', selection_name(impostor))
 
     async def test_owner_cards_fit_telegram_captions(self):
         track = dict(title='<b>Song</b>' * 40, duration='4:00', requested_by='♛ Rishabh Anand · Creator', is_owner=True)
