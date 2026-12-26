@@ -65,11 +65,11 @@ class MusicClient:
                     response.raise_for_status()
                     data = await response.json(content_type=None)
                     if not isinstance(data, dict):
-                        raise MusicError("music library returned an unexpected response. Try again later.")
+                        raise MusicError("مكتبة الموسيقى أرجعت استجابة غير متوقعة. جرّب لاحقاً.")
                     return data
             except (aiohttp.ClientError, asyncio.TimeoutError, ValueError) as exc:
                 if attempt == 2:
-                    raise MusicError("music library is unavailable. Please try again shortly.") from exc
+                    raise MusicError("مكتبة الموسيقى غير متاحة حالياً. جرّب بعد شوي.") from exc
                 await asyncio.sleep(1 + attempt)
 
     @staticmethod
@@ -125,7 +125,7 @@ class MusicClient:
     async def search(self, query, limit=5):
         query = query.strip()
         if not query or len(query) > 300:
-            raise MusicError("Enter a song or artist name (up to 300 characters).")
+            raise MusicError("اكتب اسم أغنية أو فنان (حتى 300 حرف).")
         key = (query.casefold(), limit)
         cached = self.cache.get(key)
         if cached and cached[0] > time.monotonic():
@@ -143,14 +143,14 @@ class MusicClient:
         if query.startswith("track:"):
             song_id = query[6:]
             if not re.fullmatch(r"[\w-]{1,32}", song_id):
-                raise MusicError("Invalid song ID.")
+                raise MusicError("معرّف الأغنية غير صالح.")
             data = await self.request("song.getDetails", pids=song_id)
             songs = data.get("songs") or [v for v in data.values() if isinstance(v, dict) and v.get("id")]
         elif "://" in query:
             url = urlparse(query)
             parts = url.path.strip("/").split("/")
             if url.hostname not in {"www.jiosaavn.com", "jiosaavn.com"} or len(parts) < 3 or parts[0] != "song":
-                raise MusicError("Use a music library song link, or search by song and artist name.")
+                raise MusicError("استخدم رابط أغنية من مكتبة الموسيقى أو ابحث باسم الأغنية والفنان.")
             data = await self.request("webapi.get", token=parts[-1], type="song")
             songs = data.get("songs") or ([data] if data.get("id") else [])
         else:
@@ -159,7 +159,7 @@ class MusicClient:
                 return matches[0]
             songs = []
         if not songs:
-            raise MusicError("No matching song found. Try a song and artist name.")
+            raise MusicError("ما لقيت الأغنية. جرّب اسم الأغنية مع اسم الفنان.")
         return self.track(songs[0])
 
     @staticmethod
@@ -186,12 +186,12 @@ class MusicClient:
             encrypted = base64.b64decode(encrypted_url.strip(), validate=True)
             decoded = unpad(DES.new(b"38346591", DES.MODE_ECB).decrypt(encrypted), 8).decode("utf-8")
         except (AttributeError, TypeError, ValueError, UnicodeError, binascii.Error) as exc:
-            raise MusicError("Music provider returned an unsupported audio URL format.") from exc
+            raise MusicError("مصدر الموسيقى أرجع رابط صوت بصيغة غير مدعومة.") from exc
         parsed = urlparse(decoded)
         if parsed.scheme == "http":
             decoded = parsed._replace(scheme="https").geturl()
         if not cls.valid_media_url(decoded):
-            raise MusicError("Music provider returned an untrusted audio URL.")
+            raise MusicError("مصدر الموسيقى أرجع رابط صوت غير موثوق.")
         parsed = urlparse(decoded)
         path = re.sub(r"_(?:12|48|96|160|320)(\.mp4)$", lambda m: f"_{quality}{m[1]}", parsed.path)
         return parsed._replace(path=path).geturl()
@@ -228,7 +228,7 @@ class MusicClient:
             if target.exists() and target.stat().st_size > 1024:
                 return str(target)
             if not track["encrypted_url"]:
-                raise MusicError("This track has no available audio stream.")
+                raise MusicError("ما في رابط صوت متاح لهالأغنية.")
             url = self.media_url(track["encrypted_url"], quality)
             # Unique temporary files keep concurrent downloads and interruptions safe.
             import uuid
@@ -238,21 +238,21 @@ class MusicClient:
                 async with session.get(url, allow_redirects=False) as response:
                     response.raise_for_status()
                     if response.status != 200:
-                        raise MusicError("Unexpected audio redirect. Please try another song.")
+                        raise MusicError("صار تحويل غير متوقع أثناء تنزيل الصوت. جرّب أغنية تانية.")
                     if not any(t in response.headers.get("Content-Type", "") for t in ("audio/", "video/", "octet-stream")):
-                        raise MusicError("music library returned invalid audio.")
+                        raise MusicError("مكتبة الموسيقى أرجعت ملف صوت غير صالح.")
                     size = 0
                     with temporary.open("wb") as output:
                         async for chunk in response.content.iter_chunked(256 * 1024):
                             size += len(chunk)
                             if size > self.max_bytes:
-                                raise MusicError("This track exceeds the configured download size limit.")
+                                raise MusicError("حجم الأغنية أكبر من حد التنزيل المحدد.")
                             output.write(chunk)
                     if size < 1024:
-                        raise MusicError("The audio download was empty or incomplete.")
+                        raise MusicError("ملف الصوت فارغ أو التنزيل ما اكتمل.")
                 temporary.replace(target)
                 return str(target)
             except (aiohttp.ClientError, asyncio.TimeoutError) as exc:
-                raise DownloadError("Audio download failed. Please try again.") from exc
+                raise DownloadError("فشل تنزيل الصوت. جرّب مرة تانية.") from exc
             finally:
                 temporary.unlink(missing_ok=True)
