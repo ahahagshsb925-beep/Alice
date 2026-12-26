@@ -62,4 +62,5 @@ class OwnerHelpTests(unittest.IsolatedAsyncioTestCase):
         text = help_screen(owner=True)[0] + '\\n'.join(
             body for _, body in [*PAGES.values(), *OWNER_PAGES.values()]
         )
-        for alias in aliases:\n            self.assertIn(alias, text)
+        for alias in aliases:
+            self.assertIn(alias, text)
