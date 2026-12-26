@@ -11,12 +11,12 @@ from helpers.style import card, edit_panel
 from helpers.access import private_owner
 
 async def stats_screen():
-    text = card('Rishabh’s observatory',
-                f'<blockquote>Uptime · {uptime()}\nAudio rooms · {len(active_audio_chats)}\nVideo rooms · {len(active_video_chats)}</blockquote>\n'
-                f'<b>Groups</b> · {len(await get_chat_ids())}\n<b>Listeners</b> · {len(await get_user_ids())}',
+    text = card('لوحة إحصائيات المطوّر',
+                f'<blockquote>مدة التشغيل · {uptime()}\nمحادثات صوتية · {len(active_audio_chats)}\nمحادثات فيديو · {len(active_video_chats)}</blockquote>\n'
+                f'<b>المجموعات</b> · {len(await get_chat_ids())}\n<b>المستمعون</b> · {len(await get_user_ids())}',
                 '<i>♛ Rishabh Anand · Private owner desk</i>')
     keyboard = InlineKeyboardMarkup([
-        [InlineKeyboardButton('↻ Refresh', callback_data='alice_stats'), InlineKeyboardButton('‹ Guide', callback_data='alice_help')],
+        [InlineKeyboardButton('↻ تحديث', callback_data='alice_stats'), InlineKeyboardButton('‹ الدليل', callback_data='alice_help')],
     ])
     return text, keyboard
 
@@ -28,7 +28,7 @@ async def stats_command(client, message):
 @bot.on_callback_query(filters.regex('^alice_stats$'))
 async def stats_refresh(client, query):
     if not query.message or not private_owner(query.from_user, query.message.chat, Config.OWNER_ID):
-        return await query.answer('This page is unavailable.', show_alert=True)
+        return await query.answer('هالصفحة غير متاحة.', show_alert=True)
     await query.answer()
     text, keyboard = await stats_screen()
     await edit_panel(query.message, text, keyboard)
