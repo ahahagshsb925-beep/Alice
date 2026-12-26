@@ -27,8 +27,7 @@ class UpdateError(Exception):
 
 
 MANAGED_UPDATE_MESSAGE = (
-    'This deployment is managed by Railway/Docker. Update your GitHub repository '
-    'and redeploy the service from your hosting dashboard. In-bot updates are disabled.'
+    'هذا النشر مُدار عبر Railway أو Docker. حدّث مستودع GitHub ثم أعد نشر الخدمة من لوحة الاستضافة. التحديث من داخل البوت غير متاح.'
 )
 
 
@@ -177,7 +176,7 @@ async def check_update(root=ROOT, repo=None, branch=None):
             raise UpdateError('ملف main.py البعيد لا يدعم إعادة التشغيل الآمنة بعد التحديث.')
         for name in names:
             if (source / name).is_symlink():
-                raise UpdateError('Remote repository contains symlinks; update refused.')
+                raise UpdateError('المستودع البعيد يحتوي على روابط رمزية؛ تم رفض التحديث.')
             if name.endswith('.py'):
                 compile((source / name).read_bytes(), name, 'exec')
         return UpdateCheck(latest_version, Release(root, release, source, repo, revision, latest_version, tuple(names)))
