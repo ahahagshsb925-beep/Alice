@@ -12,7 +12,7 @@ async def ensure_assistant_joined(bot, assistant, chat):
     except errors.UserNotParticipant:
         member = None
     if member and member.status == ChatMemberStatus.BANNED:
-        raise MusicError('The assistant is banned from this group. Unban it, then use /play again.')
+        raise MusicError('الحساب المساعد محظور من المجموعة. أزل الحظر، وبعدها اكتب تشغيل من جديد.')
     if member and member.status not in (ChatMemberStatus.LEFT, ChatMemberStatus.RESTRICTED):
         return
     if member and member.status == ChatMemberStatus.RESTRICTED and member.is_member:
@@ -23,7 +23,7 @@ async def ensure_assistant_joined(bot, assistant, chat):
             me.status != ChatMemberStatus.ADMINISTRATOR
             or not me.privileges or not me.privileges.can_invite_users
         ):
-            raise MusicError('Make the bot an admin with Invite Users permission so it can automatically join the assistant.')
+            raise MusicError('اجعل البوت مشرفاً وامنحه صلاحية دعوة المستخدمين حتى يقدر يضيف الحساب المساعد تلقائياً.')
         # A separate link avoids rotating the group's existing primary link.
         invite = await bot.create_chat_invite_link(chat.id, name='Alice assistant', creates_join_request=False)
         try:
@@ -39,8 +39,8 @@ async def ensure_assistant_joined(bot, assistant, chat):
             except errors.RPCError:
                 pass
     except errors.ChatAdminRequired as exc:
-        raise MusicError('Give the bot Invite Users permission, then use /play again.') from exc
+        raise MusicError('امنح البوت صلاحية دعوة المستخدمين، وبعدها اكتب تشغيل من جديد.') from exc
     except errors.UserBannedInChannel as exc:
-        raise MusicError('The assistant is banned from this group. Unban it, then use /play again.') from exc
+        raise MusicError('الحساب المساعد محظور من المجموعة. أزل الحظر، وبعدها اكتب تشغيل من جديد.') from exc
     except errors.FloodWait as exc:
-        raise MusicError(f'Telegram asks the assistant to wait {exc.value} seconds before joining. Try again after that.') from exc
+        raise MusicError(f'تيليغرام طلب من الحساب المساعد ينتظر {exc.value} ثانية قبل الانضمام. جرّب بعد انتهاء المدة.') from exc
