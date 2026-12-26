@@ -12,22 +12,22 @@ async def _db_stats_cmd(_c, _m):
     users = await users_collection.count_documents({})
     chats = await chats_collection.count_documents({})
 
-    # Calculate total songs played
+    # Calculate total أغنية played
     pipeline = [{"$group": {"_id": None, "total": {"$sum": "$played"}}}]
     cursor = users_collection.aggregate(pipeline)
     res = await cursor.to_list(length=1)
     total_played = res[0]["total"] if res else 0
 
     await owner_reply(_m,
-        f"**🗄 Database Stats**\n\n"
-        f"👤 **Users:** `{users}`\n"
-        f"👥 **Groups:** `{chats}`\n"
-        f"🎵 **Total Plays:** `{total_played}`"
+        f"**🗄 إحصائيات قاعدة البيانات**\n\n"
+        f"👤 **المستخدمون:** `{users}`\n"
+        f"👥 **المجموعات:** `{chats}`\n"
+        f"🎵 **إجمالي مرات التشغيل:** `{total_played}`"
     )
 
 @bot.on_message(filters.command("cleanchats") & filters.user(Config.OWNER_ID) & filters.private)
 async def _clean_groups_cmd(_c, _m):
-    _aux = await owner_reply(_m, "🔎 **Cleaning Group Database...**\n*(Checking Admin status)*")
+    _aux = await owner_reply(_m, "🔎 **عم نظّف قاعدة بيانات المجموعات...**\n*(عم تحقق من صلاحيات الإشراف)*")
 
     all_chats = await get_chat_ids()
     total = len(all_chats)
@@ -54,13 +54,13 @@ async def _clean_groups_cmd(_c, _m):
         await asyncio.sleep(0.2)
 
         if checked % 20 == 0:
-            await owner_edit(_aux, f"**⏳ Progress:** `{checked}/{total}` groups scanned...")
+            await owner_edit(_aux, f"**⏳ التقدم:** `{checked}/{total}` مجموعة تم فحصها...")
 
-    await owner_edit(_aux, f"**✅ Group Cleanup Complete!**\n\nRemoved `{deleted}` invalid/non-admin groups.")
+    await owner_edit(_aux, f"**✅ اكتمل تنظيف المجموعات!**\n\nتم حذف `{deleted}` مجموعة غير صالحة أو البوت مو مشرف فيها.")
 
 @bot.on_message(filters.command("cleanusers") & filters.user(Config.OWNER_ID) & filters.private)
 async def _clean_users_cmd(_c, _m):
-    _aux = await owner_reply(_m, "🧹 **Cleaning User Database...**")
+    _aux = await owner_reply(_m, "🧹 **عم نظّف قاعدة بيانات المستخدمين...**")
 
     all_users = await get_user_ids()
     deleted = 0
@@ -83,9 +83,9 @@ async def _clean_users_cmd(_c, _m):
 
         await asyncio.sleep(0.1)
         if checked % 50 == 0:
-            await owner_edit(_aux, f"**⏳ Progress:** `{checked}/{len(all_users)}` users scanned...")
+            await owner_edit(_aux, f"**⏳ التقدم:** `{checked}/{len(all_users)}` مستخدم تم فحصه...")
 
-    await owner_edit(_aux, f"**✅ User Cleanup Complete!**\n\nRemoved `{deleted}` deleted user records.")
+    await owner_edit(_aux, f"**✅ اكتمل تنظيف المستخدمين!**\n\nتم حذف `{deleted}` حساب مستخدم محذوف.")
 
 @bot.on_message(filters.command("top") & filters.user(Config.OWNER_ID) & filters.private)
 async def _top_players(_c, _m):
@@ -93,9 +93,9 @@ async def _top_players(_c, _m):
     async for user in users_collection.find().sort("played", -1).limit(10):
         name = user.get("name", "Unknown")
         played = user.get("played", 0)
-        top_players += f"👤 {name}: `{played} songs`\n"
+        top_players += f"👤 {name}: `{played} أغنية`\n"
 
-    await owner_reply(_m, f"**🏆 Top 10 Listeners**\n\n{top_players if top_players else 'No data.'}")
+    await owner_reply(_m, f"**🏆 أكثر 10 مستمعين**\n\n{top_players if top_players else 'ما في بيانات.'}")
 
 async def owner_reply(message, text):
     return await message.reply_text(owner_text(text))
