@@ -27,7 +27,7 @@ def redact(text):
 def log_snapshot(lines=100):
     path = ROOT / 'alice_logs.txt'
     if not path.exists():
-        return 'No log entries yet.'
+        return 'ما في سجلات لحد الآن.'
     # Fixed path and bounded read: never accept a filename from chat.
     with path.open('rb') as handle:
         size = handle.seek(0, 2)
