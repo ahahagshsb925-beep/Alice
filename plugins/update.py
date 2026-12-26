@@ -83,7 +83,7 @@ async def update_confirmation(client, query):
             return await query.message.edit_text(text, reply_markup=None)
         await query.answer('عم ثبّت الإصدار بعد التأكيد…')
         try:
-            await query.message.edit_text('عم ثبّت الإصدار بعد التأكيد…\nThis can take a few minutes.', reply_markup=None)
+            await query.message.edit_text('عم ثبّت الإصدار بعد التأكيد…\nممكن ياخد التثبيت عدة دقائق.', reply_markup=None)
             version, interpreter, _ = await updater.install_update(offer['release'])
         except Exception as exc:
             await query.message.edit_text(failure_text(exc), parse_mode=ParseMode.DISABLED, reply_markup=None)
