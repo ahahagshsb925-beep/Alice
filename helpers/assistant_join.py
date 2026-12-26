@@ -25,7 +25,7 @@ async def ensure_assistant_joined(bot, assistant, chat):
         ):
             raise MusicError('اجعل البوت مشرفاً وامنحه صلاحية دعوة المستخدمين حتى يقدر يضيف الحساب المساعد تلقائياً.')
         # A separate link avoids rotating the group's existing primary link.
-        invite = await bot.create_chat_invite_link(chat.id, name='Alice assistant', creates_join_request=False)
+        invite = await bot.create_chat_invite_link(chat.id, name='مساعد Alice', creates_join_request=False)
         try:
             try:
                 await assistant.join_chat(invite.invite_link)
