@@ -14,7 +14,7 @@ def card(title, body, note=''):
 
 def home(name, owner=False):
     if owner:
-        return card('أهلاً بعودتك، ريشاب',
+        return card('أهلاً بعودتك، Rishabh',
                     '<blockquote>♛ مطوّر Alice\nغرفتك، وبصمتك الموسيقية.</blockquote>\n\n'
                     'غرفة الاستماع جاهزة. اختر أغنيتك أو افتح لوحة المطوّر الخاصة.',
                     f'<b>الإصدار</b> · {VERSION}\n<b>اختيارك القادم</b> · <code>تشغيل اسم الأغنية</code>')
