@@ -81,7 +81,7 @@ class MusicClient:
             duration = 0
         return {
             "id": str(item.get("id", "")),
-            "title": html.unescape(item.get("title") or item.get("song") or "Unknown song"),
+            "title": html.unescape(item.get("title") or item.get("song") or "أغنية غير معروفة"),
             "artist": html.unescape(", ".join(a["name"] for a in info.get("artistMap", {}).get("primary_artists", []) if a.get("name")) or item.get("subtitle", "")),
             "duration": duration,
             "album": html.unescape(info.get("album") or ""),
@@ -220,7 +220,7 @@ class MusicClient:
 
     async def _download_once(self, track):
         if not re.fullmatch(r"[\w-]{1,32}", track["id"]):
-            raise MusicError("music library returned an invalid song ID.")
+            raise MusicError("مكتبة الموسيقى أرجعت معرّف أغنية غير صالح.")
         quality = min(self.quality, track["quality"])
         self.directory.mkdir(parents=True, exist_ok=True)
         target = self.directory / f"audio_{track['id']}_{quality}.m4a"
