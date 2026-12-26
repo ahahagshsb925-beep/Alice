@@ -6,11 +6,11 @@ from pyrogram import filters
 from pyrogram.enums import ParseMode
 from core.clients import bot, voice
 from helpers.queue import queues, stop_playback, chat_locks, repeat_modes
-from helpers.player import advance, is_dj, queue_text
+from helpers.player import advance, is_dj, queue_text, controls as player_controls
 
 async def action(client, chat_id, user, command, args):
     if command in ('queue', 'now'):
-        return queue_text(chat_id) if command == 'queue' else (f"Now playing: {queues[chat_id][0]['title']}" if queues.get(chat_id) else 'Nothing is playing.')
+        return queue_text(chat_id) if command == 'queue' else (f"تعمل الآن: {queues[chat_id][0]['title']}" if queues.get(chat_id) else 'ما في أغنية عم تشتغل حالياً.')
     if not await is_dj(client, chat_id, user):
         return 'بس مشرفو المجموعة فيهن يتحكّموا بالتشغيل أو يعدّلوا قائمة الانتظار.'
     async with chat_locks[chat_id]:
@@ -41,7 +41,7 @@ async def action(client, chat_id, user, command, args):
             if len(args) != 1 or args[0] not in ('off', 'one', 'all'):
                 return 'استخدم تكرار إيقاف أو تكرار أغنية أو تكرار الكل.'
             repeat_modes[chat_id] = args[0]
-            return f'التكرار: {args[0]}'
+            return f'التكرار: {dict(off="متوقف", one="أغنية واحدة", all="كل القائمة")[args[0]]}'
         try:
             positions = [int(a) for a in args]
             if len(positions) != (2 if command == 'move' else 1):
@@ -73,4 +73,11 @@ async def player_button(client, query):
         text = await action(client, query.message.chat.id, query.from_user, query.data[6:], [])
     except Exception:
         text = 'ما قدرت أعدّل التشغيل. تأكد من المحادثة الصوتية وصلاحيات البوت.'
-    await query.message.reply_text(card('أمرك، ريشاب' if is_owner(query.from_user) else 'غرفة الاستماع', '<blockquote>' + escape(text[:3200]) + '</blockquote>', owner_note(query.from_user)), parse_mode=ParseMode.HTML)
+    panel = card('أمرك، ريشاب' if is_owner(query.from_user) else 'غرفة الاستماع', '<blockquote>' + escape(text[:3200]) + '</blockquote>', owner_note(query.from_user))
+    try:
+        if query.message.photo:
+            await query.message.edit_caption(caption=panel, parse_mode=ParseMode.HTML, reply_markup=player_controls())
+        else:
+            await query.message.edit_text(panel, parse_mode=ParseMode.HTML, reply_markup=player_controls())
+    except Exception:
+        await query.message.reply_text(panel, parse_mode=ParseMode.HTML, reply_markup=player_controls())
