@@ -18,18 +18,18 @@ async def navigation(client, query):
     owner = private_owner(query.from_user, query.message.chat, Config.OWNER_ID)
     data = query.data
     if (data.startswith('guide_owner_') or data.startswith('hcat_')) and not owner:
-        return await query.answer('This page is unavailable.', show_alert=True)
+        return await query.answer('هالصفحة غير متاحة.', show_alert=True)
     await query.answer()
     if data == 'alice_home':
         text = home(client.me.first_name if client.me else 'Alice', owner=owner)
         keyboard = home_buttons(bot.username, Config.SUPPORT_GROUP, owner=owner)
     elif data == 'alice_privacy':
-        text = card('Privacy, plainly', '<blockquote>Your listening room, explained.</blockquote>\n'
-                    'The bot stores user and group IDs, names, and play counts. '
-                    'Queues are held in memory; downloaded audio and artwork are cached on the host. '
-                    'Start and playback notices may be sent to the configured operator log group. '
-                    'Search terms are sent to the music service to find tracks.\n\nContact the operator for data removal.')
-        keyboard = Keyboard([[Button('‹ Lounge', callback_data='alice_home')]])
+        text = card('الخصوصية بوضوح', '<blockquote>توضيح حول غرفة الاستماع.</blockquote>\n'
+                    'البوت بيحفظ معرّفات المستخدمين والمجموعات والأسماء وعدد مرات التشغيل. '
+                    'قوائم الانتظار موجودة بالذاكرة، وملفات الصوت والصور بتنحفظ مؤقتاً على الخادم. '
+                    'قد تُرسل إشعارات البدء والتشغيل إلى مجموعة السجلات المحددة. '
+                    'عبارات البحث تُرسل إلى خدمة الموسيقى للعثور على الأغاني.\n\nتواصل مع المطوّر لطلب حذف البيانات.')
+        keyboard = Keyboard([[Button('‹ الرئيسية', callback_data='alice_home')]])
     else:
         # Old category callbacks never reveal the former unrestricted registry.
         legacy = {'hcat_📊 Analytics': 'owner_stats', 'hcat_🗄 DB Admin': 'owner_database',
