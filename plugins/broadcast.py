@@ -4,37 +4,37 @@ from pyrogram import filters
 from pyrogram.errors import FloodWait
 from config import Config
 from core.clients import bot
-from database.users import get_user_ids
+from database.المستخدمين import get_user_ids
 from database.chats import get_chat_ids
 
 @bot.on_message(filters.command(["broadcast", "bcast"], ["/", "!"]) & filters.user(Config.OWNER_ID) & filters.private)
 async def _bcast_cmd(_c, _m):
     if len(_m.command) < 2:
-        return await owner_reply(_m, "**⚠️ Usage:** `/broadcast users` OR `/broadcast groups` (Reply to a message)")
+        return await owner_reply(_m, "**⚠️ طريقة الاستخدام:** `/broadcast المستخدمين` OR `/broadcast المجموعات` (Reply to a message)")
 
     target = _m.command[1].lower()
-    if target not in ["users", "groups"]:
-        return await owner_reply(_m, "**⚠️ Target must be 'users' or 'groups'.**")
+    if target not in ["المستخدمين", "المجموعات"]:
+        return await owner_reply(_m, "**⚠️ Target must be 'المستخدمين' or 'المجموعات'.**")
 
     msg_to_send = _m.reply_to_message
 
     # We use copy_message so it supports photos, videos, buttons, and formatting!
     if not msg_to_send:
-        return await owner_reply(_m, "**⚠️ Please reply to a message (text, photo, or video) to broadcast it.**")
+        return await owner_reply(_m, "**⚠️ ردّ على رسالة (نص أو صورة أو فيديو) حتى أذيعها.**")
 
-    _aux = await owner_reply(_m, f"**⏳ Fetching {target} from database...**")
+    _aux = await owner_reply(_m, f"**⏳ عم جيب {target} من قاعدة البيانات...**")
 
     # Fetch IDs from your database
-    if target == "users":
+    if target == "المستخدمين":
         chats = await get_user_ids()
     else:
         chats = await get_chat_ids()
 
     total_chats = len(chats)
     if total_chats == 0:
-        return await owner_edit(_aux, f"**❌ No {target} found in the database.**")
+        return await owner_edit(_aux, f"**❌ ما في {target} موجودين بقاعدة البيانات.**")
 
-    await owner_edit(_aux, f"**🔄 Starting broadcast to {total_chats} {target}...**\n\n*(This may take a while. You will get live updates here.)*")
+    await owner_edit(_aux, f"**🔄 عم بلّش الإذاعة إلى {total_chats} {target}...**\n\n*(ممكن تاخد العملية وقت، ورح توصلك التحديثات هون.)*")
 
     successful = 0
     failed = 0
@@ -65,23 +65,23 @@ async def _bcast_cmd(_c, _m):
         if (i + 1) % 500 == 0:
             try:
                 await owner_edit(_aux,
-                    f"**📣 Broadcast in Progress...**\n\n"
-                    f"**🎯 Target:** `{target.title()}`\n"
-                    f"**📈 Total:** `{total_chats}`\n"
-                    f"**✅ Sent:** `{successful}`\n"
-                    f"**❌ Failed:** `{failed}`\n"
-                    f"**⏳ Remaining:** `{total_chats - (successful + failed)}`"
+                    f"**📣 الإذاعة قيد التنفيذ...**\n\n"
+                    f"**🎯 الهدف:** `{target.title()}`\n"
+                    f"**📈 الإجمالي:** `{total_chats}`\n"
+                    f"**✅ تم الإرسال:** `{successful}`\n"
+                    f"**❌ فشل:** `{failed}`\n"
+                    f"**⏳ المتبقي:** `{total_chats - (successful + failed)}`"
                 )
             except:
                 pass
 
     # Final Summary
     await owner_edit(_aux,
-        f"**✅ Broadcast Completed!**\n\n"
-        f"**🎯 Target:** `{target.title()}`\n"
-        f"**📈 Total Found:** `{total_chats}`\n"
-        f"**✅ Successfully Sent:** `{successful}`\n"
-        f"**❌ Failed (Blocked/Left):** `{failed}`"
+        f"**✅ اكتملت الإذاعة!**\n\n"
+        f"**🎯 الهدف:** `{target.title()}`\n"
+        f"**📈 الإجمالي الموجود:** `{total_chats}`\n"
+        f"**✅ Successfully تم الإرسال:** `{successful}`\n"
+        f"**❌ فشل (حظر البوت أو مغادرة المجموعة):** `{failed}`"
     )
 
 async def owner_reply(message, text):
