@@ -3,7 +3,7 @@
 English slash commands remain available internally for compatibility, while the
 public Arabic interface accepts plain text such as: تشغيل اسم الأغنية.
 """
-from pyrogram import filters
+from pyrogram import filters\nfrom pyrogram.enums import ChatType
 
 from config import Config
 from core.clients import bot
@@ -75,7 +75,7 @@ async def arabic_command_router(client, message):
     handler, legacy_name, owner_only = route
     if owner_only and (message.from_user.id != Config.OWNER_ID or message.chat.type != "private"):
         return await message.reply_text("هالأمر مخصص للمطوّر.")
-    if legacy_name in ("play", "search") and message.chat.type not in ("group", "supergroup"):
+    if legacy_name in ("play", "search") and message.chat.type not in (ChatType.GROUP, ChatType.SUPERGROUP):
         return await message.reply_text("استخدم هالأمر داخل المجموعة.")
-    proxy = ArabicMessage(message, legacy_name, parts[1:])
+    args = parts[1:]\n    if legacy_name == "broadcast" and args:\n        args[0] = {"مستخدمين": "users", "مجموعات": "groups"}.get(args[0], args[0])\n    if legacy_name == "repeat" and args:\n        args[0] = {"إيقاف": "off", "أغنية": "one", "الكل": "all"}.get(args[0], args[0])\n    proxy = ArabicMessage(message, legacy_name, args)
     await handler(client, proxy)
