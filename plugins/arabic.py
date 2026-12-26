@@ -80,7 +80,7 @@ async def arabic_command_router(client, message):
         return await message.reply_text("استخدم هالأمر داخل المجموعة.")
     args = parts[1:]
     if legacy_name == "broadcast" and args:
-        args[0] = {"مستخدمين": "users", "مجموعات": "groups"}.get(args[0], args[0])
+        args[0] = {"مستخدمين": "المستخدمين", "مجموعات": "المجموعات", "المستخدمين": "المستخدمين", "المجموعات": "المجموعات"}.get(args[0], args[0])
     if legacy_name == "repeat" and args:
         args[0] = {"إيقاف": "off", "أغنية": "one", "الكل": "all"}.get(args[0], args[0])
     proxy = ArabicMessage(message, legacy_name, args)
